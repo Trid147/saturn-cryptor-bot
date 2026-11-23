@@ -1,33 +1,66 @@
-# Telegram Bots Hub
+# 🪐 Saturn Cryptor Bot
 
-Welcome to my Telegram Bots Hub! This repository is a curated mono-portfolio featuring automated, interactive, and infrastructure-optimized chat tools designed across multiple tech stacks. 
+A multi-user Telegram bot in Python providing text and file encryption via a multi-character bitwise XOR symmetric cipher, featuring isolated per-user memory tracking and in-memory binary streaming.
 
-Every project in this hub is developed with a production-ready mindset, showcasing automated testing pipelines, reverse-proxy network engineering, and isolated service deployment configurations.
+---
 
-## How to Explore & Run
+## ✨ Features
 
-### Option 1: Isolate & Download a Single Bot
-If you only need to explore or deploy a single bot directory from this repository without fetching the whole collection, you can use **[DownGit](https://minhaskamal.github.io/DownGit/#/home)**:
-1. Open the specific folder of the bot you want here on GitHub.
-2. Copy the URL path from your browser's address bar.
-3. Paste that link directly into **DownGit** and extract a standalone ZIP archive.
+- **Isolated Multi-User State:** Tracks distinct master keys mapped to individual Telegram Chat IDs.
+- **In-Memory Binary Streaming:** Processes payloads via `io.BytesIO` without unencrypted disk caching.
+- **Rootless Containerization:** Runs securely in unprivileged spaces using Podman.
+- **Automated Deployment:** Includes Ansible IaC blueprints for server orchestration and systemd lifecycle management.
 
-### Option 2: Clone and Run Locally
-To run and modify these bots on your local machine:
-1. Clone the repository and navigate into your target project directory:
+---
+
+## 🚀 One-Command Automated Cloud Deployment
+
+Deploy efficiently to a remote Linux VDS/VPS using the provided Ansible playbook.
+
+### Prerequisites
+
+Install Ansible and share your SSH public key:
+
+For Debian/Ubuntu:
+```bash
+sudo apt install -y ansible
+ssh-copy-id root@YOUR_SERVER_IP_ADDRESS
+```
+
+For Fedora:
+```bash
+sudo dnf install -y ansible
+ssh-copy-id root@YOUR_SERVER_IP_ADDRESS
+```
+
+### Deployment Steps
+
+1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Trid147/telegram-bots-hubs
-   cd telegram-bots-hub/bot_name_1
+   git clone https://github.com/Trid147/saturn_cryptor_bot
+   cd saturn_cryptor_bot
    ```
-2. Initialize an isolated virtual environment and activate it:
+2. **Configure `inventory.ini`** with your VDS public IP address.
+3. **Execute the automation pipeline:**
    ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows use: venv\Scripts\activate
+   ansible-playbook -i inventory.ini deploy-bot.yml -e \
+     "env_bot_token='YOUR_TELEGRAM_BOT_TOKEN' \
+      env_proxy_url='https://workers.dev{0}/{1}' \
+      env_proxy_file_url='https://workers.dev{0}/{1}'"
    ```
-3. Install the dependencies verified by the automated testing track:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Each bot contains its own specific local `README.md` guide explaining token environment declarations and infrastructure hosting parameters.
 
+---
 
+## 🛠 Manual Local / Development Deployment
+
+1. Obtain a bot token from `@BotFather`.
+2. Set up the local virtual environment and dependencies.
+3. Export `TELEGRAM_BOT_TOKEN` and run `python3 cryptor.py`.
+
+---
+
+## 🕹 Conversational Interface Usage
+
+- **Set Active Encryption Key:** Send `/key [your-master-key]`.
+- **Encrypt/Decrypt Text Strings:** Type messages to receive a `G# ` numeric cipher string.
+- **Encrypt/Decrypt Standalone Files:** Upload documents to receive secure encrypted copies.
