@@ -4,22 +4,37 @@ A multi-user Telegram bot in Python providing text and file encryption via a mul
 
 ---
 
-## ✨ Features
+## Features
 
-- **Isolated Multi-User State:** Tracks distinct master keys mapped to individual Telegram Chat IDs.
+- **Isolated Multi-User State:** Tracks distinct master keys mapped to individual Telegram Chat IDs in RAM.
+- **Auto-Delete Key Messages:** Automatically removes `/key` messages from chat history to prevent shoulder-surfing or message leaks.
 - **In-Memory Binary Streaming:** Processes payloads via `io.BytesIO` without unencrypted disk caching.
 - **Rootless Containerization:** Runs securely in unprivileged spaces using Podman.
-- **Automated Deployment:** Includes Ansible IaC blueprints for server orchestration and systemd lifecycle management.
+- **Automated Deployment:** Includes Ansible IaC blueprints for server orchestration, secure `.env` provisioning, and `systemd` lifecycle management.
 
 ---
 
-## 🚀 One-Command Automated Cloud Deployment
+## Configuration
+
+Create a `.env` file in the project root:
+
+```env
+TELEGRAM_BOT_TOKEN=YOUR_TELEGRAM_BOT_TOKEN
+
+# optional: cloudflare worker to bypass geo blocks
+# TELEGRAM_PROXY_URL=https://{proxy_name}.{your_nickname}.workers.dev/bot{0}/{1}
+# TELEGRAM_PROXY_FILE_URL=https://{proxy_name}.{your_nickname}.workers.dev/file/bot{0}/{1}
+```
+
+---
+
+## Automated Cloud Deployment (Ansible + Podman)
 
 Deploy efficiently to a remote Linux VDS/VPS using the provided Ansible playbook.
 
 ### Prerequisites
 
-Install Ansible and share your SSH public key:
+Install Ansible and copy your SSH public key to the target server:
 
 For Debian/Ubuntu:
 ```bash
@@ -37,30 +52,48 @@ ssh-copy-id root@YOUR_SERVER_IP_ADDRESS
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Trid147/saturn_cryptor_bot
-   cd saturn_cryptor_bot
+   git clone https://github.com/Trid147/saturn-cryptor-bot.git
+   cd saturn-cryptor-bot
    ```
 2. **Configure `inventory.ini`** with your VDS public IP address.
-3. **Execute the automation pipeline:**
+3. **Create `.env`** with your Telegram bot token (and optional proxy URLs).
+4. **Run the Ansible playbook:**
    ```bash
-   ansible-playbook -i inventory.ini deploy-bot.yml -e \
-     "env_bot_token='YOUR_TELEGRAM_BOT_TOKEN' \
-      env_proxy_url='https://workers.dev{0}/{1}' \
-      env_proxy_file_url='https://workers.dev{0}/{1}'"
+   ansible-playbook -i inventory.ini deploy-bot.yml
+   ```
+   The playbook will securely copy `.env` to `/opt/saturn-cryptor/.env` (`0600`), pull the latest container image, and enable a `systemd` service for automatic restarts on reboot.
+
+---
+
+## Manual Local / Development Deployment
+
+1. Obtain a bot token from `@BotFather` and create your `.env` file.
+2. Set up a virtual environment and install dependencies:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+3. Load environment variables and start the bot:
+   ```bash
+   set -a; source .env; set +a
+   python3 cryptor.py
    ```
 
 ---
 
-## 🛠 Manual Local / Development Deployment
+## Conversational Interface Usage
 
-1. Obtain a bot token from `@BotFather`.
-2. Set up the local virtual environment and dependencies.
-3. Export `TELEGRAM_BOT_TOKEN` and run `python3 cryptor.py`.
+- **Set Active Encryption Key:** Send `/key [your-master-key]` (your message will be deleted immediately after setting the key).
+- **Encrypt Text:** Send any plain text message to receive a `G# ` numeric cipher string.
+- **Decrypt Text:** Send a cipher string starting with `G# ` (using the same master key) to restore the original text.
+- **Encrypt / Decrypt Files:** Upload any document to receive its XOR-processed counterpart. Sending an encrypted file back with the same key decrypts it.
 
 ---
 
-## 🕹 Conversational Interface Usage
+## Security & Platform Limits
 
-- **Set Active Encryption Key:** Send `/key [your-master-key]`.
-- **Encrypt/Decrypt Text Strings:** Type messages to receive a `G# ` numeric cipher string.
-- **Encrypt/Decrypt Standalone Files:** Upload documents to receive secure encrypted copies.
+This bot uses a symmetric bitwise XOR cipher. It is intended for lightweight obfuscation, learning, and basic privacy. Do not rely on it for high-stakes secrets where authenticated encryption is required.
+
+## License
+[MIT](LICENSE)

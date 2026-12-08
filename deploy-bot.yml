@@ -5,9 +5,7 @@
 
   vars:
     github_user: "trid147"
-    bot_token: "{{ env_bot_token }}"
-    proxy_url: "{{ env_proxy_url | default('') }}"
-    proxy_file_url: "{{ env_proxy_file_url | default('') }}"
+    remote_env_path: "/opt/saturn-cryptor/.env"
 
   tasks:
     - name: Ensure Podman is installed
@@ -15,17 +13,28 @@
         name: podman
         state: present
         update_cache: yes
-    
+
+    - name: Create directory for bot config
+      ansible.builtin.file:
+        path: /opt/saturn-cryptor
+        state: directory
+        mode: "0700"
+
+    - name: Copy .env file
+      ansible.builtin.copy:
+        src: .env
+        dest: "{{ remote_env_path }}"
+        mode: "0600"
+
     - name: Run Saturn Cryptor Container securely
       containers.podman.podman_container:
         name: saturn-cryptor-bot
-        image: "ghcr.io/{{ github_user }}/saturn-cryptor:v1"
+        image: "ghcr.io/{{ github_user }}/saturn-cryptor:latest"
         state: started
+        recreate: yes
+        pull: always
         restart_policy: "no"
-        env:
-          TELEGRAM_BOT_TOKEN: "{{ bot_token }}"
-          TELEGRAM_PROXY_URL: "{{ proxy_url }}"
-          TELEGRAM_PROXY_FILE_URL: "{{ proxy_file_url }}"
+        env_file: "{{ remote_env_path }}"
 
     - name: Generate systemd service for reboot survival
       ansible.builtin.shell:
@@ -38,7 +47,7 @@
       ansible.builtin.systemd:
         daemon_reload: yes
 
-    - name: Enabled systemd container auto-restart service
+    - name: Enable systemd container auto-restart service
       ansible.builtin.systemd:
         name: container-saturn-cryptor-bot
         enabled: yes

@@ -70,11 +70,12 @@ def key(message):
         return
 
     parts = message.text.split(' ', 1)
+    extracted_key = parts[1].strip() if len(parts) > 1 else ''
 
-    if len(parts) > 1:
-        extracted_key = parts[1].strip()
+    if extracted_key:
         USER_KEYS[message.chat.id] = extracted_key
-        bot.reply_to(message, 'Master-key set.')
+        bot.delete_message(message.chat.id, message.message_id)
+        bot.send_message(message.chat.id, 'Master-key set.')
     else:
         bot.reply_to(message, 'You should also write the master-key! As example: "/key qwerty123"')
 
