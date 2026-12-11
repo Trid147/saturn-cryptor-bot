@@ -34,6 +34,7 @@
         recreate: yes
         pull: always
         restart_policy: "no"
+        network: host
         env_file: "{{ remote_env_path }}"
 
     - name: Generate systemd service for reboot survival

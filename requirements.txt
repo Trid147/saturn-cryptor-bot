@@ -1,1 +1,2 @@
 telebot==0.0.5
+PySocks==1.7.1
